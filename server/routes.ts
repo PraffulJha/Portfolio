@@ -1,16 +1,16 @@
 import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
-import { api } from "@shared/routes";
+import { insertMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  app.post(api.messages.create.path, async (req, res) => {
+  app.post("/api/messages", async (req, res) => {
     try {
-      const input = api.messages.create.input.parse(req.body);
+      const input = insertMessageSchema.parse(req.body);
       const message = await storage.createMessage(input);
       res.status(201).json(message);
     } catch (err) {
@@ -20,6 +20,7 @@ export async function registerRoutes(
           field: err.errors[0].path.join('.'),
         });
       }
+      console.error("Error in POST /api/messages:", err);
       return res.status(500).json({ message: "Internal server error" });
     }
   });
