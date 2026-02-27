@@ -1,3 +1,5 @@
+import 'dotenv/config';
+import cors from "cors";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
@@ -11,6 +13,11 @@ declare module "http" {
     rawBody: unknown;
   }
 }
+
+app.use(cors({
+  origin: "http://localhost:5000", // your Vite client port
+  credentials: true,
+}))
 
 app.use(
   express.json({
@@ -93,8 +100,7 @@ app.use((req, res, next) => {
   httpServer.listen(
     {
       port,
-      host: "0.0.0.0",
-      reusePort: true,
+      host: "0.0.0.0"
     },
     () => {
       log(`serving on port ${port}`);
